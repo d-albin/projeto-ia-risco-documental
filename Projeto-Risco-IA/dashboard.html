@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard - Projeto Risco IA</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container"><h1>Dashboard — Monitoramento Geopolítico</h1><nav class="nav"><a href="index.html">Home</a> | <a href="portfolio.html">Portfólio</a></nav></div>
+  </header>
+  <main class="container">
+    <section class="card">
+      <h2>Score de Risco por País</h2>
+      <canvas id="countryChart" height="120"></canvas>
+      <p class="muted">Fonte: simulação com dados abertos</p>
+    </section>
+
+    <section class="card two-col">
+      <div>
+        <h3>Alertas Recentes</h3>
+        <ul id="alerts"></ul>
+      </div>
+      <div>
+        <h3>Timeline de Notícias</h3>
+        <table id="newsTable"><thead><tr><th>Data</th><th>Notícia</th><th>País</th><th>Risco</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Download</h3>
+      <button onclick="exportCSV()" class="btn">Exportar CSV</button>
+      <button onclick="generatePDF()" class="btn">Gerar PDF do Relatório</button>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container">Protótipo — Projeto Risco IA</div></footer>
+
+<script>
+// Simulated real-ish dataset (you can replace with real CSV fetching)
+const countries = ['China','EUA','Argentina','Alemanha','Japão'];
+const scores = [42,48,74,36,30];
+
+// Chart
+const ctx = document.getElementById('countryChart').getContext('2d');
+new Chart(ctx, { type:'bar', data:{ labels:countries, datasets:[{label:'Risco (0-100)', data:scores, backgroundColor:['#7c3aed','#06b6d4','#dc2626','#3b82f6','#10b981'] }] }, options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,max:100}}}});
+
+// alerts
+const alerts = [
+  {text:'Aumento de tarifas sobre aço na Argentina — impacto em cadeias têxteis',score:74},
+  {text:'Eleições nos EUA geram incerteza sobre política comercial',score:48},
+  {text:'China atualiza regras fitossanitárias para produtos agrícolas',score:42}
+];
+const alertsEl = document.getElementById('alerts');
+alerts.forEach(a=>{const li=document.createElement('li');li.innerHTML=`<strong>${a.text}</strong><div class="muted">Score: ${a.score}</div>`;alertsEl.appendChild(li)});
+
+// news table
+const news = [
+  {date:'2025-10-12',text:'Argentina anuncia medida tarifária temporária',country:'Argentina',risk:'Alto'},
+  {date:'2025-10-05',text:'China atualiza regras fitossanitárias para frutas',country:'China',risk:'Moderado'},
+  {date:'2025-09-30',text:'Debate sobre tarifas nos EUA pré-eleição',country:'EUA',risk:'Moderado'}
+];
+const newsT = document.querySelector('#newsTable tbody');
+news.forEach(n=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${n.date}</td><td>${n.text}</td><td>${n.country}</td><td>${n.risk}</td>`;newsT.appendChild(tr)});
+
+function exportCSV(){
+  const rows = [['País','Score'],...countries.map((c,i)=>[c,scores[i]])];
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const blob = new Blob([csv],{type:'text/csv'});
+  const a = document.createElement('a');a.href=URL.createObjectURL(blob);a.download='risk_by_country.csv';a.click();
+}
+
+async function generatePDF(){
+  const { jsPDF } = window.jspdf;
+  const pdf = new jsPDF();
+  pdf.setFontSize(16); pdf.text('Relatório — Monitoramento Geopolítico', 10, 20);
+  pdf.setFontSize(11); pdf.text('Resumo: Protótipo de monitoramento para PMEs', 10, 30);
+  pdf.text('Scores por país:', 10, 40);
+  let y=50;
+  countries.forEach((c,i)=>{ pdf.text(`${c}: ${scores[i]}`, 10, y); y+=7; });
+  pdf.save('relatorio_monitoramento.pdf');
+}
+
+</script>
+</body>
+</html>
